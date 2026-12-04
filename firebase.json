@@ -74,7 +74,7 @@
         ]
       },
       {
-        "source": "/vendor/paddle/**",
+        "source": "/vendor/**",
         "headers": [
           {
             "key": "Cache-Control",
