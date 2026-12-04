@@ -126,10 +126,11 @@
   </div>
 </main>
 <footer>Locked profiles: CONFIRM 5×4 portrait • BARCODE 5×6 with corrected 90° rotation and 96% image size • Labels with gaps</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="/vendor/pdfjs/pdf.min.js"></script>
+<script>window.__pdfjsLocal=!!window.pdfjsLib;window.pdfjsLib||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>')</script>
 <script>
 'use strict';
-const PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const PDFJS_WORKER=(window.__pdfjsLocal?'/vendor/pdfjs/pdf.worker.min.js':'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'); // self-hosted (Dec 2026), cdnjs fallback
 if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;
 const $=id=>document.getElementById(id);
 const els={file:$('fileInput'),drop:$('dropZone'),status:$('status'),bar:$('bar'),progress:$('progressText'),test:$('testBtn'),all:$('allBtn'),reset:$('resetBtn'),preview:$('preview'),threshold:$('threshold'),thresholdValue:$('thresholdValue'),profileOverride:$('profileOverride'),profile:$('profile'),pages:$('pages'),stock:$('stock'),rotation:$('rotation'),canvasSize:$('canvasSize'),loadNo:$('loadNo'),filename:$('filename'),outputFiles:$('outputFiles'),outputFilesDetails:$('outputFilesDetails'),customExport:$('customExport'),filenameInput:$('filenameInput'),filenameEditBtn:$('filenameEditBtn'),singlePage:$('singlePage'),singleBtn:$('singleBtn'),rangeStart:$('rangeStart'),rangeEnd:$('rangeEnd'),rangeBtn:$('rangeBtn'),exportHint:$('exportHint')};
