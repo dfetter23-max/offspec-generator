@@ -894,7 +894,8 @@ let ocrData={};
 let ocrRawText='';
 let paddleSvc=null;
 let paddleMod=null;
-const PADDLE_CDN='https://esm.sh/ppu-paddle-ocr@6.0.0/web';
+const PADDLE_CDN='https://esm.sh/ppu-paddle-ocr@6.0.0/web'; // fallback only
+const PADDLE_LOCAL_BASE='vendor/paddle/'; // self-hosted: library + ONNX runtime + models
 const OCRMAP={ GENID:'id', ERP:'erp', GENPHONE:'phone', GENADDR:'siteAddr', GENNAME:'genName', MAILING:'mailAddr' };
 function stripZeros(s){const n=String(s||'').replace(/\D/g,'').replace(/^0+/,'');return n||'';}
 function fixIdCode(s){let v=(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^CES[0OQ]G$/.test(v))return'CESQG';return v;}
@@ -1360,35 +1361,37 @@ async function initPaddleOCR(){
     throw new Error('Browser OCR may require HTTPS or a local file context.');
   }
   setOcrStatus('Loading PaddleOCR model…');
-  paddleMod=await import(PADDLE_CDN);
-  const PaddleOcrService=paddleMod.PaddleOcrService;
-  if(!PaddleOcrService) throw new Error('PaddleOCR service was not exported by the CDN package.');
-  // Dec 2026: models are self-hosted on our Firebase site (public/ocr-models/) so OCR no longer
-  // depends on GitHub's media server, which stopped answering from the office. GitHub stays as a fallback.
-  const sources=[];
+  // Dec 2026: everything OCR needs (library, ONNX runtime, model files) is self-hosted under
+  // public/vendor/paddle/ so it no longer depends on esm.sh, jsDelivr or GitHub. The old CDN
+  // setup is kept only as a fallback (e.g. when the page is opened as a local file).
+  const stacks=[];
   if(/^https?:$/.test(location.protocol)){
-    const base=new URL('ocr-models/', location.href).href;
-    sources.push({name:'site', model:{
-      detection: base+'PP-OCRv5_mobile_det_infer.ort',
-      recognition: base+'en_PP-OCRv5_mobile_rec_infer.ort',
-      charactersDictionary: base+'ppocrv5_en_dict.txt'
-    }});
+    const base=new URL(PADDLE_LOCAL_BASE, location.href).href;
+    stacks.push({name:'site', lib:base+'ppu-paddle-ocr-web.mjs', wasm:base+'ort/', model:()=>({
+      detection: base+'models/PP-OCRv5_mobile_det_infer.ort',
+      recognition: base+'models/en_PP-OCRv5_mobile_rec_infer.ort',
+      charactersDictionary: base+'models/ppocrv5_en_dict.txt'
+    })});
   }
-  const gh=paddleMod.V5_EN_MOBILE_MODEL || paddleMod.V6_SMALL_MODEL;
-  if(gh) sources.push({name:'github', model:{...gh}});
+  stacks.push({name:'cdn', lib:PADDLE_CDN, wasm:null, model:m=>{const g=m.V5_EN_MOBILE_MODEL||m.V6_SMALL_MODEL; return g?{...g}:undefined;}});
   let lastErr=null;
-  for(const src of sources){
+  for(const st of stacks){
     try{
-      const svc=new PaddleOcrService(ManifestOCR.serviceOptions(src.model));
+      const mod=await import(st.lib);
+      if(!mod.PaddleOcrService) throw new Error('PaddleOCR service was not exported by the package.');
+      if(st.wasm && mod.ort) mod.ort.env.wasm.wasmPaths=st.wasm;
+      const opts=ManifestOCR.serviceOptions(st.model(mod));
+      if(st.wasm) opts.session={executionProviders:['wasm']};
+      const svc=new mod.PaddleOcrService(opts);
       await svc.initialize();
-      paddleSvc=svc;
+      paddleMod=mod; paddleSvc=svc;
       return paddleSvc;
     }catch(e){
-      console.warn('PaddleOCR model load failed from '+src.name, e);
+      console.warn('PaddleOCR load failed from '+st.name, e);
       lastErr=e;
     }
   }
-  throw lastErr || new Error('No PaddleOCR model source available.');
+  throw lastErr || new Error('No PaddleOCR source available.');
 }
 function extractPaddleText(result){
   if(!result) return '';
