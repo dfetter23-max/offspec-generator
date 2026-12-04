@@ -79,9 +79,12 @@
   .tankcfg[hidden]{display:none}
   .tankcfg label{display:flex;gap:5px;align-items:center;padding:4px 8px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:14px}
   #sitePick{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:15px}
-  .hw{display:flex;flex-direction:column;gap:8px}
+  .hwbar{flex-wrap:nowrap;align-items:flex-start}
+  .hwbar .actions{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding-top:22px}
+  @media(max-width:700px){.hwbar{flex-wrap:wrap}.hwbar .actions{margin-left:0;padding-top:0}}
+  .hw{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
   .hwhead{font-weight:700;font-size:15px}.hwhead span{font-weight:400;color:var(--muted);font-size:13px}
-  .hwgrid{display:grid;grid-template-columns:repeat(2,minmax(170px,220px));gap:8px}
+  .hwgrid{display:grid;grid-template-columns:repeat(2,minmax(160px,210px));gap:8px}
   .hwcell{display:flex;align-items:center;gap:2px;background:var(--panel2);border:2px solid var(--border);border-radius:10px;padding:0 10px}
   .hwcell b{font:700 19px Consolas,monospace;color:var(--muted)}
   .hwcell input{border:0!important;background:transparent!important;width:100%;padding:9px 2px!important;font-size:18px!important;letter-spacing:1.5px;outline:none}
@@ -122,16 +125,17 @@
   <div class="pages" id="pages"></div>
 
   <div class="warnbox" id="warn" hidden></div>
-  <div class="bar" style="align-items:flex-start">
+  <div class="bar hwbar">
     <div class="hw">
       <div class="hwhead">Handwritten drums <span>&mdash; type the numbers written at the bottom of the sheet</span></div>
       <div class="hwgrid" id="hwGrid"></div>
       <div><button id="hwMore">+ Add 2 more</button></div>
     </div>
-    <span style="flex:1"></span>
-    <button id="clearBtn">Clear all</button>
-    <button id="copyBtn" disabled>Copy all drums to clipboard</button>
-    <button class="primary" id="dlBtn" disabled>Export to Excel</button>
+    <div class="actions">
+      <button id="clearBtn">Clear all</button>
+      <button id="copyBtn" disabled>Copy all drums to clipboard</button>
+      <button class="primary" id="dlBtn" disabled>Export to Excel</button>
+    </div>
   </div>
   <div class="legend">Every label that was read gets a green box on the page picture. A label with <b>no box</b> was missed: click it to zoom in and type the number. Enter the count from each sheet so mismatches stand out. <span></span>orange = read only once (double-check it). Duplicates are struck out and not exported.</div>
 <div class="zoom" id="zoom" hidden><div class="zbox">
