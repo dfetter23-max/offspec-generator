@@ -797,7 +797,7 @@ function hwDraw(focus){
   const g = $("hwGrid"); g.innerHTML = "";
   hwVals.forEach((v,i)=>{
     const cell = document.createElement("label"); cell.className = "hwcell";
-    cell.innerHTML = `<b>D</b><input type="text" inputmode="numeric" maxlength="9" placeholder="0________" value="${v}">`;
+    cell.innerHTML = `<b>D</b><input type="text" inputmode="numeric" maxlength="9" placeholder="_________" value="${v}">`;
     const inp = cell.querySelector("input");
     inp.oninput = ()=>{ inp.value = inp.value.replace(/\D/g,"").slice(0,9); hwVals[i] = inp.value; hwSync(); render(); };
     inp.onblur = hwMark;
